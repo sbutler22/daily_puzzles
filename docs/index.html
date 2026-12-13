@@ -6,11 +6,11 @@
   <title>Daily Puzzles</title>
   <link rel="stylesheet" href="css/common.css">
   <style>
-    html, body { background: #2f4a25; min-height: 100vh; }
+    html, body { background: #5d7f8f; min-height: 100vh; }
     /* garden photo, fixed behind everything (works on iPad too) */
     body::before {
       content: ""; position: fixed; inset: 0; z-index: 0;
-      background: url("img/garden.jpg") center 60% / cover no-repeat;
+      background: url("img/home-background.jpg") center 55% / cover no-repeat;
     }
     .wrap { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding: 2.5rem 1.2rem 3rem; }
     header {
@@ -21,6 +21,15 @@
     }
     h1 { font-size: 2.6rem; margin: 0; letter-spacing: 0.01em; }
     .greeting { font-size: 1.25rem; color: #444; margin-top: 0.4rem; line-height: 1.45; }
+    /* today's progress: a ring that fills as puzzles are solved */
+    .progress { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1rem; }
+    .ring { width: 74px; height: 74px; flex: none; }
+    .ring .track { stroke: #e4ddcc; }
+    .ring .fill { stroke: var(--felt); transition: stroke-dashoffset 0.8s ease; }
+    .ring text { font: bold 20px Georgia, serif; fill: var(--ink); }
+    .progress-text { font-size: 1.1rem; text-align: left; line-height: 1.35; }
+    .progress-text strong { font-size: 1.25rem; }
+    .progress.all .fill { stroke: var(--accent); }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1rem; }
     .tile {
       display: block; text-decoration: none; color: var(--ink);
@@ -44,6 +53,15 @@
     <header>
       <h1>Daily Puzzles</h1>
       <div class="greeting" id="greeting"></div>
+      <div class="progress" id="progress">
+        <svg class="ring" viewBox="0 0 80 80" aria-hidden="true">
+          <circle class="track" cx="40" cy="40" r="32" fill="none" stroke-width="10"/>
+          <circle class="fill" id="ringFill" cx="40" cy="40" r="32" fill="none" stroke-width="10"
+                  stroke-linecap="round" transform="rotate(-90 40 40)"/>
+          <text id="ringText" x="40" y="47" text-anchor="middle"></text>
+        </svg>
+        <div class="progress-text" id="progressText"></div>
+      </div>
     </header>
     <div class="grid" id="grid"></div>
   </div>
@@ -60,6 +78,28 @@
     const today = Daily.todayKey();
     document.getElementById("greeting").textContent =
       `Hi Mom! Another day of puzzles! Here's what you have for ${Daily.prettyDate(today)}.`;
+
+    // Progress ring: how many of today's puzzles are solved
+    const solvedCount = games.filter((g) => Daily.isSolved(g.id, today)).length;
+    const C = 2 * Math.PI * 32;
+    const fill = document.getElementById("ringFill");
+    fill.style.strokeDasharray = C;
+    fill.style.strokeDashoffset = C;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      fill.style.strokeDashoffset = C * (1 - solvedCount / games.length);
+    }));
+    document.getElementById("ringText").textContent = `${solvedCount}/${games.length}`;
+    const messages = [
+      "None solved yet today.<br>Pick one to start!",
+      "1 of 5 done today.<br>Nice start!",
+      "2 of 5 done today.<br>Keep going!",
+      "3 of 5 done today.<br>More than halfway!",
+      "4 of 5 done today.<br>Just one more!",
+      "All 5 done today! 🎉<br>See you tomorrow.",
+    ];
+    document.getElementById("progressText").innerHTML =
+      messages[solvedCount].replace(/^(\S+ of 5|All 5)/, "<strong>$1</strong>");
+    if (solvedCount === games.length) document.getElementById("progress").classList.add("all");
 
     const grid = document.getElementById("grid");
     games.forEach((g) => {
