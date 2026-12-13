@@ -97,7 +97,7 @@ body.card-game {
 
 .card.down {
   background:
-    url("../img/card-back.jpg") center / cover no-repeat content-box,
+    url("../img/card-back.jpg?v=4") center / cover no-repeat content-box,
     #fff;
   padding: calc(var(--cw) * 0.05);
   border: 1px solid #b8b2a6;

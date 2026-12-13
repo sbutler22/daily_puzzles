@@ -26,7 +26,7 @@ const Cards = (() => {
     el.dataset.id = card.id;
     const rank = RANK_LABEL[card.rank];
     const file = `${SUIT_FILE[card.suit]}_${RANK_FILE[card.rank]}`;
-    el.innerHTML = `<img src="img/cards/${file}.webp" alt="" draggable="false">`;
+    el.innerHTML = `<img src="img/cards/${file}.webp?v=4" alt="" draggable="false">`;
     el.setAttribute("aria-label", `${rank} of ${{ S: "spades", H: "hearts", D: "diamonds", C: "clubs" }[card.suit]}`);
     return el;
   }
