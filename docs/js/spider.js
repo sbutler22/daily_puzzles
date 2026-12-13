@@ -120,7 +120,7 @@
       • A group can be moved together only if it's <strong>all one suit</strong> and in order.<br>
       • Any card or group can go into an empty column.<br>
       • Click the stock (top right) to deal one new card onto every column.</p>
-      <p><strong>Tip:</strong> tap or click a card and it will jump to the best spot.
+      <p><strong>Tip:</strong> double-click (or double-tap) a card and it will jump to the best spot.
       Or drag it where you want it.</p>`,
 
     newState(seed) {

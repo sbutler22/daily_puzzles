@@ -6,16 +6,27 @@
   <title>Daily Puzzles</title>
   <link rel="stylesheet" href="css/common.css">
   <style>
-    body { background: var(--paper); }
-    .wrap { max-width: 760px; margin: 0 auto; padding: 2.5rem 1.2rem 3rem; }
-    header { text-align: center; margin-bottom: 2rem; }
+    html, body { background: #2f4a25; min-height: 100vh; }
+    /* garden photo, fixed behind everything (works on iPad too) */
+    body::before {
+      content: ""; position: fixed; inset: 0; z-index: 0;
+      background: url("img/garden.jpg") center 60% / cover no-repeat;
+    }
+    .wrap { position: relative; z-index: 1; max-width: 760px; margin: 0 auto; padding: 2.5rem 1.2rem 3rem; }
+    header {
+      text-align: center; margin: 0 auto 1.6rem; padding: 1.2rem 1.5rem;
+      background: rgba(251, 248, 241, 0.88);
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      border-radius: 18px; box-shadow: 0 6px 20px rgba(0,0,0,0.18);
+    }
     h1 { font-size: 2.6rem; margin: 0; letter-spacing: 0.01em; }
-    .greeting { font-size: 1.25rem; color: #555; margin-top: 0.4rem; }
+    .greeting { font-size: 1.25rem; color: #444; margin-top: 0.4rem; line-height: 1.45; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1rem; }
     .tile {
       display: block; text-decoration: none; color: var(--ink);
-      background: #fff; border-radius: 16px; padding: 1.2rem 1.3rem;
-      border: 1px solid #e4ddcc; box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      background: rgba(255, 255, 255, 0.9); border-radius: 16px; padding: 1.2rem 1.3rem;
+      -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+      border: 1px solid rgba(255,255,255,0.6); box-shadow: 0 6px 18px rgba(0,0,0,0.18);
       transition: transform 0.12s, box-shadow 0.12s; position: relative;
     }
     a.tile:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0,0,0,0.1); }
@@ -23,9 +34,9 @@
     .tile h2 { margin: 0.6rem 0 0.2rem; font-size: 1.35rem; }
     .tile p { margin: 0; color: #666; font-size: 0.98rem; }
     .tile .status { margin-top: 0.8rem; font-size: 0.95rem; font-weight: bold; color: var(--felt); }
-    .tile.soon { opacity: 0.55; }
+    .tile.soon { opacity: 0.7; }
     .tile.soon .status { color: #888; font-weight: normal; }
-    .tile.done { border-color: #9fd0b4; background: #f4fbf6; }
+    .tile.done { background: rgba(240, 250, 243, 0.92); }
   </style>
 </head>
 <body>
@@ -40,16 +51,15 @@
   <script src="js/common.js"></script>
   <script>
     const games = [
-      { id: "spider", name: "Spider", desc: "Two-suit solitaire", icon: "🕷️", href: "spider.html" },
-      { id: "fortythieves", name: "Forty Thieves", desc: "Two-deck solitaire", icon: "🃏", href: "fortythieves.html" },
-      { id: "scorpion", name: "Scorpion", desc: "One-deck solitaire", icon: "🦂", href: "scorpion.html" },
-      { id: "kenken", name: "KenKen", desc: "Math grid puzzle", icon: "➗", href: "kenken.html" },
-      { id: "sudoku", name: "Sudoku", desc: "Number grid puzzle", icon: "🔢", href: "sudoku.html" },
+      { id: "spider", name: "Spider Two-Suit", icon: "🕷️", href: "spider.html" },
+      { id: "fortythieves", name: "Forty Thieves", icon: "🃏", href: "fortythieves.html" },
+      { id: "scorpion", name: "Scorpion", icon: "🦂", href: "scorpion.html" },
+      { id: "kenken", name: "KenKen", icon: "➗", href: "kenken.html" },
+      { id: "sudoku", name: "Sudoku", icon: "🔢", href: "sudoku.html" },
     ];
     const today = Daily.todayKey();
-    const hour = new Date().getHours();
-    const hello = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
-    document.getElementById("greeting").textContent = `${hello}! Here are the puzzles for ${Daily.prettyDate(today)}.`;
+    document.getElementById("greeting").textContent =
+      `Hi Mom! Another day of puzzles! Here's what you have for ${Daily.prettyDate(today)}.`;
 
     const grid = document.getElementById("grid");
     games.forEach((g) => {
@@ -63,7 +73,7 @@
         status = solved ? "✓ Solved today" : "Play today's puzzle →";
         if (streak > 1) status += ` · ${streak}-day streak`;
       }
-      tile.innerHTML = `<div class="icon">${g.icon}</div><h2>${g.name}</h2><p>${g.desc}</p><div class="status">${status}</div>`;
+      tile.innerHTML = `<div class="icon">${g.icon}</div><h2>${g.name}</h2><div class="status">${status}</div>`;
       grid.appendChild(tile);
     });
   </script>

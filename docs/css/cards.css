@@ -73,63 +73,33 @@ body.card-game {
   position: absolute;
   width: var(--cw);
   height: var(--ch);
-  border-radius: calc(var(--cw) * 0.08);
+  border-radius: calc(var(--cw) * 0.06);
   background: #fff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-  border: 1px solid #b8b2a6;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  border: 1px solid #9c968a;
+  overflow: hidden;
   transition: left 0.18s ease, top 0.18s ease;
   cursor: default;
   touch-action: none;
 }
 .card.dragging { transition: none; box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45); }
 .card.movable { cursor: grab; }
-.card.red { color: var(--red); }
-.card.black { color: var(--black); }
 
-.card .corner {
-  position: absolute;
-  top: calc(var(--cw) * 0.04);
-  left: calc(var(--cw) * 0.07);
-  font-family: "Helvetica Neue", Arial, sans-serif;
-  font-weight: 700;
-  font-size: calc(var(--cw) * 0.27);
-  line-height: 1;
-  letter-spacing: -0.04em;
+.card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+  -webkit-user-drag: none;
 }
-.card .corner-suit {
-  position: absolute;
-  top: calc(var(--cw) * 0.04);
-  right: calc(var(--cw) * 0.07);
-  font-size: calc(var(--cw) * 0.25);
-  line-height: 1;
-}
-.card .pip {
-  position: absolute;
-  left: 0; right: 0;
-  top: 42%;
-  text-align: center;
-  font-size: calc(var(--cw) * 0.62);
-  line-height: 1;
-}
-.card .face-letter {
-  position: absolute;
-  left: 0; right: 0;
-  top: 30%;
-  text-align: center;
-  font-family: "Georgia", serif;
-  font-weight: bold;
-  font-size: calc(var(--cw) * 0.48);
-  line-height: 1.05;
-  opacity: 0.9;
-}
-.card .face-letter small { font-size: 0.6em; }
 
 .card.down {
   background:
-    repeating-linear-gradient(45deg, rgba(255,255,255,0.13) 0 4px, transparent 4px 9px),
-    repeating-linear-gradient(-45deg, rgba(255,255,255,0.13) 0 4px, transparent 4px 9px),
-    linear-gradient(135deg, #2d4f8f, #1d3566);
-  border: calc(var(--cw) * 0.05) solid #fff;
+    url("../img/card-back.jpg") center / cover no-repeat content-box,
+    #fff;
+  padding: calc(var(--cw) * 0.05);
+  border: 1px solid #b8b2a6;
 }
 .card.down > * { display: none; }
 
@@ -171,3 +141,13 @@ body.card-game {
   .toolbar button { font-size: 0.85rem; padding: 0.4em 0.8em; }
   .home-link { font-size: 0.9rem; }
 }
+
+/* Forty Thieves: faint suit symbol showing which foundation takes which suit */
+.slot .slot-suit {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: calc(var(--cw) * 0.55);
+  color: rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+}
+.slot .slot-suit.red { color: rgba(255, 170, 170, 0.5); }

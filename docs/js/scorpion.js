@@ -107,7 +107,7 @@
       • You can move <strong>any face-up card</strong>, and every card on top of it comes along — they don't have to be in order.<br>
       • Only a <strong>King</strong> (with whatever is on it) can go into an empty column.<br>
       • The three cards in the stock can be dealt once, onto the first three columns.</p>
-      <p><strong>Tip:</strong> tap a card to send it to its spot, or drag it. Getting at the face-down
+      <p><strong>Tip:</strong> double-click (or double-tap) a card to send it to its spot, or drag it. Getting at the face-down
       cards early is the key to Scorpion.</p>`,
 
     newState(seed) {

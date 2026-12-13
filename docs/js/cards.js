@@ -2,6 +2,8 @@
 const Cards = (() => {
   const SUIT_SYMBOL = { S: "♠", H: "♥", D: "♦", C: "♣" };
   const RED = new Set(["H", "D"]);
+  const SUIT_FILE = { S: "spade", H: "heart", D: "diamond", C: "club" };
+  const RANK_FILE = [null, "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "jack", "queen", "king"];
   const RANK_LABEL = [null, "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
 
   // Build a deck: `suits` is a list like ["S","H"]; `copies` is how many of each suit.
@@ -23,11 +25,8 @@ const Cards = (() => {
     el.className = "card " + (isRed(card) ? "red" : "black");
     el.dataset.id = card.id;
     const rank = RANK_LABEL[card.rank];
-    const sym = SUIT_SYMBOL[card.suit];
-    const center = card.rank > 10
-      ? `<div class="face-letter">${rank}<br><small>${sym}</small></div>`
-      : `<div class="pip">${sym}</div>`;
-    el.innerHTML = `<span class="corner">${rank}</span><span class="corner-suit">${sym}</span>${center}`;
+    const file = `${SUIT_FILE[card.suit]}_${RANK_FILE[card.rank]}`;
+    el.innerHTML = `<img src="img/cards/${file}.webp" alt="" draggable="false">`;
     el.setAttribute("aria-label", `${rank} of ${{ S: "spades", H: "hearts", D: "diamonds", C: "clubs" }[card.suit]}`);
     return el;
   }
@@ -52,12 +51,14 @@ const Cards = (() => {
 
   // ---------- Drag & tap ----------
   // handlers.start(cardId) -> { els: [elements to move], payload } or null
-  // handlers.tap(payload)
+  // handlers.tap(payload)            called on a double-click / double-tap
   // handlers.drop(payload, {x, y}) -> true if a move happened (center of the lead card, page coords)
   // handlers.cancel() -> put cards back (usually just re-render)
   function enableDrag(container, handlers) {
     let drag = null;
+    let lastTap = null;
     const THRESHOLD = 6;
+    const DOUBLE_MS = 450;
 
     container.addEventListener("pointerdown", (e) => {
       if (e.button !== 0 || drag) return;
@@ -94,7 +95,18 @@ const Cards = (() => {
       drag = null;
       d.origin.forEach((o) => o.c.classList.remove("dragging"));
       if (cancelled) { handlers.cancel(); return; }
-      if (!d.moved) { handlers.tap(d.res.payload); return; }
+      if (!d.moved) {
+        const now = Date.now();
+        const id = d.el.dataset.id;
+        if (lastTap && lastTap.id === id && now - lastTap.t < DOUBLE_MS) {
+          lastTap = null;
+          handlers.tap(d.res.payload);
+        } else {
+          lastTap = { id, t: now };
+        }
+        return;
+      }
+      lastTap = null;
       const lead = d.origin[0];
       const cw = lead.c.offsetWidth, ch = lead.c.offsetHeight;
       const center = {
@@ -170,7 +182,7 @@ const Cards = (() => {
       const innerW = tableEl.clientWidth - pad * 2;
       const gap = Math.max(4, innerW * 0.012);
       const cw = Math.min(maxCw, (innerW - (ncols - 1) * gap) / ncols);
-      const ch = cw * 1.4;
+      const ch = cw * 1.457;
       const totalW = ncols * cw + (ncols - 1) * gap;
       const x0 = pad + (innerW - totalW) / 2;
       const topH = ch + 30;
@@ -186,7 +198,7 @@ const Cards = (() => {
     // Returns the y position of the bottom edge.
     t.layColumn = (col, x, y0, zBase, movableFrom = Infinity) => {
       const { ch, availH } = t.layout;
-      let down = ch * 0.11, up = ch * 0.27;
+      let down = ch * 0.11, up = ch * 0.3;
       const nDown = col.filter((k) => !k.up).length;
       const nUp = col.length - nDown;
       const needed = nDown * down + Math.max(0, nUp - 1) * up + ch;

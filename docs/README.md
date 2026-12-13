@@ -24,3 +24,6 @@ From this folder: `python3 -m http.server`, then open http://localhost:8000.
 
 ## Hosting
 GitHub Pages, deployed from the `main` branch's `/docs` folder.
+
+## Credits
+Card faces come from SVG-cards by David Bellot and Huub de Beer (LGPL-2.1). The license is in `img/cards/`.

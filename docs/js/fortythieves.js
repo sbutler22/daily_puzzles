@@ -28,35 +28,14 @@
     const empty = s.tableau.filter((c) => !c.length).length - (toEmpty ? 1 : 0);
     return 2 ** Math.max(0, empty);
   }
-  function foundationFor(s, card) {
+  // Each foundation spot holds one suit: two of each, in this order.
+  const FOUNDATION_SUITS = ["S", "H", "D", "C", "S", "H", "D", "C"];
+  function foundationFor(s, card, only = -1) {
     for (let f = 0; f < 8; f++) {
-      const pile = s.found[f];
-      if (!pile.length ? card.rank === 1 : top(pile).suit === card.suit && top(pile).rank === card.rank - 1) {
-        // prefer a pile already started for this suit over an empty one
-        if (!pile.length) {
-          const started = s.found.findIndex((p) => p.length && top(p).suit === card.suit && top(p).rank === card.rank - 1);
-          if (started >= 0) return started;
-        }
-        return f;
-      }
+      if (only >= 0 && f !== only) continue;
+      if (FOUNDATION_SUITS[f] === card.suit && s.found[f].length === card.rank - 1) return f;
     }
     return -1;
-  }
-
-  // Aces always go straight up; it is never a bad idea.
-  function autoAces(s) {
-    let moved = true;
-    while (moved) {
-      moved = false;
-      const sources = [s.waste, ...s.tableau];
-      for (const src of sources) {
-        if (src.length && top(src).rank === 1) {
-          const f = foundationFor(s, top(src));
-          s.found[f].push(src.pop());
-          moved = true;
-        }
-      }
-    }
   }
   // When the stock and waste are empty and every column is already in suit order, finish for her.
   function autoFinish(s) {
@@ -75,7 +54,6 @@
     return true;
   }
   function settle(s, msg) {
-    autoAces(s);
     if (autoFinish(s)) return "Everything's in order — finishing up!";
     return msg || true;
   }
@@ -183,22 +161,21 @@
     name: "Forty Thieves",
     helpHTML: `<h2>How to play Forty Thieves</h2>
       <p>Move all 104 cards up to the <strong>8 foundations</strong> (top right), each one
-      built <strong>Ace up to King in a single suit</strong>.</p>
+      built <strong>Ace up to King in the suit shown on its spot</strong>.</p>
       <p>• On the table, build <strong>down in the same suit</strong> (e.g. 7♥ on 8♥).<br>
       • An empty column takes any card.<br>
       • Click the stock (top left) to turn over one card at a time. You only go through it <strong>once</strong>.<br>
       • You can move a same-suit group if you have enough empty columns to shuffle it over one card
       at a time (1 card with no empty columns, 2 with one, 4 with two…).</p>
-      <p><strong>Tip:</strong> tap a card to send it to the best spot — up to a foundation if it can go.
-      Aces go up on their own. Forty Thieves is a hard game; winning often takes a few tries!</p>`,
+      <p><strong>Tip:</strong> double-click (or double-tap) a card to send it to the best spot — up to a
+      foundation if it can go. Or drag it where you want it.
+      Forty Thieves is a hard game; winning often takes a few tries!</p>`,
 
     newState(seed) {
       const deck = Daily.shuffle(Cards.makeDeck(SUITS, 2), Daily.rng("fortythieves", seed));
       const tableau = Array.from({ length: NC }, () => []);
       for (let i = 0; i < 40; i++) { deck[i].up = true; tableau[i % NC].push(deck[i]); }
-      const s = { tableau, stock: deck.slice(40), waste: [], found: Array.from({ length: 8 }, () => []) };
-      autoAces(s);
-      return s;
+      return { tableau, stock: deck.slice(40), waste: [], found: Array.from({ length: 8 }, () => []) };
     },
     snapshot: (s) => ({
       t: s.tableau.map((c) => c.map(enc)), s: s.stock.map(enc), w: s.waste.map(enc), f: s.found.map((p) => p.map(enc)),
@@ -225,7 +202,11 @@
       });
       // foundations
       s.found.forEach((pile, f) => {
-        table.placeSlot("f" + f, topRowX(2 + f), 0, "foundation");
+        const slot = table.placeSlot("f" + f, topRowX(2 + f), 0, "foundation");
+        if (!slot.firstChild) {
+          const suit = FOUNDATION_SUITS[f];
+          slot.innerHTML = `<span class="slot-suit${suit === "H" || suit === "D" ? " red" : ""}">${Cards.SUIT_SYMBOL[suit]}</span>`;
+        }
         pile.forEach((c, i) => table.place(c, topRowX(2 + f), 0, 10 + i, true));
       });
       // tableau
@@ -305,6 +286,7 @@
           // Dropped in the top row, over the foundations?
           if (center.y < topH - ch * 0.15 && center.x > topRowX(2) - table.layout.cw * 0.5) {
             if (n === 1 && foundationFor(s, card) >= 0) { moveToFoundation(src); return true; }
+            if (card.rank === 1 && n === 1) { shell.message("Both spots for that suit are already started."); return false; }
             shell.message(`The ${Cards.label(card)} can't go up yet.`);
             return false;
           }
