@@ -63,3 +63,7 @@ button.primary:hover { background: #ebb43c; }
 .modal .stat-row { display: flex; justify-content: space-around; margin: 1rem 0 0.4rem; }
 .modal .stat-row div { display: flex; flex-direction: column; font-size: 0.85rem; color: #555; }
 .modal .stat-row strong { font-size: 1.6rem; color: var(--ink); }
+
+.modal .help { text-align: left; }
+.modal .help h2 { text-align: center; }
+.modal .help p { font-size: 1.05rem; }

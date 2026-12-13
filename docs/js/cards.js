@@ -114,5 +114,124 @@ const Cards = (() => {
     el.classList.add("shake");
   }
 
-  return { SUIT_SYMBOL, makeDeck, isRed, label, createElement, showModal, hideModal, enableDrag, shake };
+  // ---------- Table helper: one element per card, plus named empty slots and labels ----------
+  function createTable(tableEl, deckTemplate) {
+    tableEl.innerHTML = "";
+    const els = new Map();
+    const slots = new Map();
+    const labels = new Map();
+    const t = { el: tableEl, els, layout: null };
+
+    t.slot = (name, cls = "") => {
+      if (!slots.has(name)) {
+        const s = document.createElement("div");
+        s.className = "slot " + cls;
+        tableEl.insertBefore(s, tableEl.firstChild);
+        slots.set(name, s);
+      }
+      return slots.get(name);
+    };
+    t.label = (name) => {
+      if (!labels.has(name)) {
+        const l = document.createElement("div");
+        l.className = "pile-label";
+        tableEl.appendChild(l);
+        labels.set(name, l);
+      }
+      return labels.get(name);
+    };
+    t.placeSlot = (name, x, y, cls) => {
+      const s = t.slot(name, cls);
+      s.style.left = x + "px"; s.style.top = y + "px"; s.style.display = "";
+      return s;
+    };
+    deckTemplate.forEach((c) => {
+      const el = createElement(c);
+      tableEl.appendChild(el);
+      els.set(c.id, el);
+    });
+    t.place = (card, x, y, z, up, extraClass) => {
+      const el = els.get(card.id);
+      el.style.left = x + "px";
+      el.style.top = y + "px";
+      el.style.zIndex = z;
+      el.style.display = "";
+      el.classList.toggle("down", !up);
+      el.classList.remove("movable", "stock-pile");
+      if (extraClass) el.classList.add(extraClass);
+      return el;
+    };
+    t.hide = (card) => { els.get(card.id).style.display = "none"; };
+    t.cardEl = (card) => els.get(card.id);
+
+    // Card size and column positions for `ncols` columns across the table.
+    t.computeLayout = (ncols, maxCw = 104) => {
+      const pad = 12;
+      const innerW = tableEl.clientWidth - pad * 2;
+      const gap = Math.max(4, innerW * 0.012);
+      const cw = Math.min(maxCw, (innerW - (ncols - 1) * gap) / ncols);
+      const ch = cw * 1.4;
+      const totalW = ncols * cw + (ncols - 1) * gap;
+      const x0 = pad + (innerW - totalW) / 2;
+      const topH = ch + 30;
+      const viewTop = tableEl.getBoundingClientRect().top + window.scrollY;
+      const availH = Math.max(ch * 3, window.innerHeight - viewTop - topH - 16);
+      tableEl.style.setProperty("--cw", cw + "px");
+      tableEl.style.setProperty("--ch", ch + "px");
+      t.layout = { ncols, cw, ch, gap, x0, totalW, topH, availH, colX: (i) => x0 + i * (cw + gap) };
+      return t.layout;
+    };
+
+    // Lay out a fanned column; squeezes the spacing when it would run off the screen.
+    // Returns the y position of the bottom edge.
+    t.layColumn = (col, x, y0, zBase, movableFrom = Infinity) => {
+      const { ch, availH } = t.layout;
+      let down = ch * 0.11, up = ch * 0.27;
+      const nDown = col.filter((k) => !k.up).length;
+      const nUp = col.length - nDown;
+      const needed = nDown * down + Math.max(0, nUp - 1) * up + ch;
+      if (needed > availH && col.length > 1) {
+        const f = Math.max((availH - ch) / (needed - ch), 0.55);
+        down *= f; up *= f;
+      }
+      let y = y0;
+      col.forEach((card, i) => {
+        const el = t.place(card, x, y, zBase + i, card.up);
+        if (i >= movableFrom) el.classList.add("movable");
+        if (i < col.length - 1) y += card.up ? up : down;
+      });
+      return y + ch;
+    };
+
+    // Which column (0..ncols-1) a dropped card's center is over, or -1.
+    t.columnAt = (centerX) => {
+      const { ncols, cw, colX } = t.layout;
+      let best = -1, bestD = Infinity;
+      for (let c = 0; c < ncols; c++) {
+        const d = Math.abs(colX(c) + cw / 2 - centerX);
+        if (d < bestD) { bestD = d; best = c; }
+      }
+      return bestD <= cw * 0.9 ? best : -1;
+    };
+
+    t.clearHints = () => tableEl.querySelectorAll(".hint").forEach((e) => e.classList.remove("hint"));
+    t.flash = (elsToFlash, ms = 1800) => {
+      t.clearHints();
+      elsToFlash.filter(Boolean).forEach((e) => e.classList.add("hint"));
+      setTimeout(t.clearHints, ms);
+    };
+    return t;
+  }
+
+  // Compact encoding of a card (id + face-up flag) for snapshots.
+  const enc = (c) => c.id * 2 + (c.up ? 1 : 0);
+  function decoder(template) {
+    return (code) => {
+      const t = template[code >> 1];
+      return { id: t.id, rank: t.rank, suit: t.suit, up: !!(code & 1) };
+    };
+  }
+
+  return { SUIT_SYMBOL, makeDeck, isRed, label, createElement, showModal, hideModal, enableDrag, shake,
+    createTable, enc, decoder };
 })();

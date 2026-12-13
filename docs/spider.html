@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-  <title>Spider Solitaire · Daily Puzzles</title>
+  <title>Spider · Daily Puzzles</title>
   <link rel="stylesheet" href="css/common.css">
   <link rel="stylesheet" href="css/cards.css">
 </head>
@@ -17,13 +17,13 @@
     <div class="stats">
       <span>Time <strong id="time">0:00</strong></span>
       <span>Moves <strong id="moves">0</strong></span>
-      <span>Score <strong id="score">500</strong></span>
+      <span id="extraStat" hidden></span>
     </div>
   </header>
 
   <div class="toolbar">
     <button id="undoBtn" title="Undo (Ctrl+Z)">&#8630; Undo</button>
-    <button id="hintBtn" title="Show a possible move (H)">&#128161; Hint</button>
+    <button id="hintBtn" title="Hint (H)">&#128161; Hint</button>
     <button id="restartBtn">&#8635; Restart</button>
     <button id="modeBtn">Practice game</button>
     <button id="helpBtn" aria-label="How to play">?</button>
@@ -43,6 +43,7 @@
 
   <script src="js/common.js"></script>
   <script src="js/cards.js"></script>
+  <script src="js/shell.js"></script>
   <script src="js/spider.js"></script>
 </body>
 </html>

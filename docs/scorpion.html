@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Scorpion · Daily Puzzles</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/cards.css">
+</head>
+<body class="card-game">
+  <header class="game-bar">
+    <a class="home-link" href="index.html" aria-label="Back to all puzzles">&larr; Puzzles</a>
+    <div class="title-block">
+      <h1>Scorpion</h1>
+      <div class="date" id="dateLabel"></div>
+    </div>
+    <div class="stats">
+      <span>Time <strong id="time">0:00</strong></span>
+      <span>Moves <strong id="moves">0</strong></span>
+      <span id="extraStat" hidden></span>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <button id="undoBtn" title="Undo (Ctrl+Z)">&#8630; Undo</button>
+    <button id="hintBtn" title="Hint (H)">&#128161; Hint</button>
+    <button id="restartBtn">&#8635; Restart</button>
+    <button id="modeBtn">Practice game</button>
+    <button id="helpBtn" aria-label="How to play">?</button>
+  </div>
+
+  <div class="mode-banner" id="modeBanner" hidden></div>
+  <div class="message" id="message" role="status" aria-live="polite"></div>
+
+  <main id="table" class="table"></main>
+
+  <div class="modal-backdrop" id="modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div id="modalBody"></div>
+      <div class="buttons" id="modalButtons"></div>
+    </div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script src="js/cards.js"></script>
+  <script src="js/shell.js"></script>
+  <script src="js/scorpion.js"></script>
+</body>
+</html>

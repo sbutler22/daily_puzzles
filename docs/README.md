@@ -1,23 +1,26 @@
 # Daily Puzzles
 
-A small private puzzle site. Every game gets one new puzzle each day, and it's the same for anyone who opens it that day.
+A small private puzzle site: Spider, Forty Thieves, Scorpion, KenKen and Sudoku.
+Each game has a new puzzle every day, and it's the same for anyone who opens it that day. Practice games are random and don't count toward streaks.
+
+## How the daily puzzles work
+- The date (in her local time) is the random seed. Card deals and grid puzzles are generated in the browser from it, so there's nothing to update and no server.
+- KenKen grows through the week: 4×4 on Monday, 5×5 Tue–Wed, 6×6 Thu–Fri, 7×7 Sat–Sun.
+- Sudoku is easy on Mon–Tue (solvable with simple logic), medium on Wed–Thu, and hard on Fri–Sun.
+- Progress, streaks and best times are saved in her browser, so each device keeps its own.
 
 ## Files
-- `index.html`: home page that lists the games and shows what's solved today
-- `spider.html` + `js/spider.js`: Spider Solitaire (two suits)
-- `js/common.js`: dates, daily seeds, saving and stats (shared by every game)
-- `js/cards.js` + `css/cards.css`: card drawing, drag/tap and dialogs (shared by the solitaire games)
-- `css/common.css`: overall look
+- `index.html`: home page
+- `spider.html`, `fortythieves.html`, `scorpion.html`, `kenken.html`, `sudoku.html`: one page per game
+- `js/common.js`: dates, seeded randomness, saving and stats
+- `js/shell.js`: shared game frame (daily/practice, undo, timer, win dialog)
+- `js/cards.js` + `css/cards.css`: card drawing and dragging for the solitaire games
+- `js/grid.js` + `css/grid.css`: number board, notes and number pad for KenKen and Sudoku
+- `js/kenken-gen.js`, `js/sudoku-gen.js`: puzzle generators, which check that every puzzle has exactly one solution
+- `css/common.css`: shared colors, buttons and dialogs
 
-## Run it locally
-From this folder: `python3 -m http.server`, then open http://localhost:8000. Double-clicking `index.html` also works.
+## Run locally
+From this folder: `python3 -m http.server`, then open http://localhost:8000.
 
-## Put it on GitHub Pages
-1. Create a new repository on GitHub, for example `daily-puzzles`. It can be private if your plan allows Pages on private repos; otherwise make it public.
-2. Upload all of these files to the top level of the repository, keeping the folders.
-3. In the repository, go to Settings → Pages → "Deploy from a branch", choose `main` and `/ (root)`, and save.
-4. After a minute, the site is live at `https://<your-username>.github.io/daily-puzzles/`.
-
-## Notes
-- Progress, streaks and best times are saved in the browser on her device, so stats on her iPad and her laptop are kept separately.
-- The daily deal changes at local midnight.
+## Hosting
+GitHub Pages, deployed from the `main` branch's `/docs` folder.

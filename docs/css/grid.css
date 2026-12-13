@@ -1,0 +1,118 @@
+/* Shared look for the number-grid puzzles (KenKen, Sudoku) */
+body.grid-game {
+  background: var(--paper);
+  color: var(--ink);
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+.game-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; padding: 0.7rem 1.2rem 0.3rem; flex-wrap: wrap;
+}
+.home-link { text-decoration: none; font-size: 1.05rem; color: #555; }
+.home-link:hover { text-decoration: underline; }
+.title-block { text-align: center; flex: 1; }
+.game-bar h1 { margin: 0; font-size: 1.7rem; }
+.game-bar .date { font-size: 0.95rem; color: #666; }
+.stats { display: flex; gap: 1.1rem; font-size: 0.95rem; color: #555; }
+.stats strong { font-size: 1.2rem; color: var(--ink); font-variant-numeric: tabular-nums; margin-left: 0.2rem; }
+
+.toolbar { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; padding: 0.3rem 1rem 0.4rem; }
+.mode-banner {
+  text-align: center; font-size: 0.95rem; background: #efe7d3;
+  margin: 0 auto; width: fit-content; padding: 0.25rem 0.9rem; border-radius: 999px;
+}
+.mode-banner[hidden] { display: none; }
+.message { text-align: center; min-height: 1.6rem; font-size: 1.05rem; padding: 0.15rem 1rem; color: #8a5a00; }
+
+.grid-wrap { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 0 12px 24px; }
+
+/* ---------- board ---------- */
+.board {
+  --cell: 60px;
+  --thin: #c9c2b3;
+  --thick: #2b2b2b;
+  display: grid;
+  border: 3px solid var(--thick);
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+}
+.cell {
+  position: relative;
+  border-right: 1px solid var(--thin);
+  border-bottom: 1px solid var(--thin);
+  cursor: pointer;
+  background: #fff;
+  transition: background 0.12s;
+}
+.cell.edge-r { border-right: 3px solid var(--thick); }
+.cell.edge-b { border-bottom: 3px solid var(--thick); }
+.board[data-n="9"] .cell.edge-r { border-right-width: 2.5px; }
+.board[data-n="9"] .cell.edge-b { border-bottom-width: 2.5px; }
+
+.cell .val {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-size: calc(var(--cell) * 0.56);
+  color: #2659b3;
+  pointer-events: none;
+}
+.cell.given .val { color: var(--ink); font-weight: 700; }
+.cell .cage {
+  position: absolute; top: 2px; left: 4px;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-weight: 700;
+  font-size: max(11px, calc(var(--cell) * 0.2));
+  line-height: 1;
+  z-index: 2;
+  pointer-events: none;
+}
+.board:has(.cage) .cell .val { padding-top: calc(var(--cell) * 0.1); }
+
+.cell .notes {
+  position: absolute; inset: calc(var(--cell) * 0.2) 3px 3px;
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-size: max(9px, calc(var(--cell) * 0.19));
+  color: #6b6b6b;
+  pointer-events: none;
+}
+.board[data-n="9"] .cell .notes { inset: 2px; }
+.cell .notes[data-n="4"] { grid-template-columns: repeat(2, 1fr); }
+.cell .notes span { display: flex; align-items: center; justify-content: center; }
+
+.cell.peer { background: #f6f1e4; }
+.cell.same { background: #fbeab0; }
+.cell.selected { background: #ffd866; }
+.cell.conflict .val { color: var(--red); }
+.cell.cage-bad .cage { color: var(--red); }
+.cell.wrong { background: #f7c6c6; }
+.cell.wrong.selected { background: #f2a9a9; }
+.board.solved .cell { background: #eef8f1; }
+.board.solved { border-color: var(--felt); }
+
+/* ---------- number pad ---------- */
+.pad { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.pad-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.pad button.num {
+  width: 52px; height: 52px; padding: 0;
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.5rem;
+  border-radius: 12px;
+}
+.pad button.num.complete { opacity: 0.35; }
+.pad button.tool { height: 52px; border-radius: 12px; }
+.pad button.notes-toggle.on { background: var(--accent); border-color: #b9851a; }
+
+@media (max-width: 640px) {
+  .game-bar { padding: 0.5rem 0.6rem 0.2rem; }
+  .game-bar h1 { font-size: 1.3rem; }
+  .stats { gap: 0.6rem; font-size: 0.8rem; width: 100%; justify-content: center; }
+  .toolbar button { font-size: 0.85rem; padding: 0.4em 0.8em; }
+  .pad button.num { width: 36px; height: 46px; font-size: 1.3rem; }
+  .pad-row { gap: 4px; }
+  .pad button.tool { height: 46px; font-size: 0.9rem; }
+}
