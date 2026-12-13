@@ -78,7 +78,8 @@ body.card-game {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
   border: 1px solid #9c968a;
   overflow: hidden;
-  transition: left 0.34s ease-in-out, top 0.34s ease-in-out;
+  transition: left 0.34s ease-in-out, top 0.34s ease-in-out, transform 0.34s ease-in-out;
+  transform-origin: top left;
   cursor: default;
   touch-action: none;
 }
@@ -165,3 +166,6 @@ body.card-game {
 
 /* keep the felt color all the way down when the page scrolls for long stacks */
 html:has(body.card-game) { background: var(--felt-dark); }
+
+/* smaller piles in the top row (Spider, Scorpion) */
+.slot.mini { width: calc(var(--cw) * 0.62); height: calc(var(--ch) * 0.62); }

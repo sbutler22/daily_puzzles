@@ -154,6 +154,7 @@ const Cards = (() => {
     };
     t.placeSlot = (name, x, y, cls) => {
       const s = t.slot(name, cls);
+      if (cls) cls.split(" ").forEach((c) => c && s.classList.add(c));
       s.style.left = x + "px"; s.style.top = y + "px"; s.style.display = "";
       return s;
     };
@@ -165,7 +166,7 @@ const Cards = (() => {
     // Cards glide to their new spot. While a card is moving it is lifted above
     // everything else, so it never slides underneath other cards.
     const MOVE_MS = 340;
-    t.place = (card, x, y, z, up, extraClass) => {
+    t.place = (card, x, y, z, up, extraClass, scale = 1) => {
       const el = els.get(card.id);
       const moving = el._x !== undefined && el.style.display !== "none" &&
         (Math.abs(el._x - x) > 0.5 || Math.abs(el._y - y) > 0.5);
@@ -180,6 +181,7 @@ const Cards = (() => {
         el.style.zIndex = z;
       }
       el.style.display = "";
+      el.style.transform = scale === 1 ? "" : `scale(${scale})`;
       el.classList.toggle("down", !up);
       el.classList.remove("movable", "stock-pile");
       if (extraClass) el.classList.add(extraClass);
@@ -208,15 +210,18 @@ const Cards = (() => {
 
     // Lay out a fanned column; squeezes the spacing when it would run off the screen.
     // Returns the y position of the bottom edge.
-    t.layColumn = (col, x, y0, zBase, movableFrom = Infinity, minSqueeze = 0.55) => {
+    // The corner index (rank with the suit under it) takes the top 26% of a card,
+    // so face-up cards are never squeezed closer than that. Long columns make the page scroll.
+    const UP_MIN = 0.27, UP_FULL = 0.3, DOWN_MIN = 0.06, DOWN_FULL = 0.11;
+    t.layColumn = (col, x, y0, zBase, movableFrom = Infinity) => {
       const { ch, availH } = t.layout;
-      let down = ch * 0.11, up = ch * 0.3;
+      let down = ch * DOWN_FULL, up = ch * UP_FULL;
       const nDown = col.filter((k) => !k.up).length;
       const nUp = col.length - nDown;
-      const needed = nDown * down + Math.max(0, nUp - 1) * up + ch;
-      if (needed > availH && col.length > 1) {
-        const f = Math.max((availH - ch) / (needed - ch), minSqueeze);
-        down *= f; up *= f;
+      const height = () => nDown * down + Math.max(0, nUp - 1) * up + ch;
+      if (height() > availH) down = ch * DOWN_MIN;
+      if (height() > availH && nUp > 1) {
+        up = Math.max(ch * UP_MIN, (availH - ch - nDown * down) / (nUp - 1));
       }
       let y = y0;
       col.forEach((card, i) => {

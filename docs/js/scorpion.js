@@ -137,29 +137,33 @@
     extraStat: (s) => ({ label: "Suits", value: `${s.done.length}/4` }),
 
     render(s, sh) {
-      const { cw, ch, x0, totalW, topH, colX } = table.computeLayout(NC, 112);
+      const L = table.computeLayout(NC, 96);
+      const { cw, ch, x0, totalW, colX } = L;
+      const M = 0.62, mw = cw * M, mh = ch * M;
+      const topH = L.topH = mh + 30;
+      L.availH += ch - mh;  // the smaller top row leaves more room for the columns
       // finished suits, top left
-      for (let i = 0; i < 4; i++) table.placeSlot("f" + i, colX(i), 0);
+      for (let i = 0; i < 4; i++) table.placeSlot("f" + i, x0 + i * (mw + 8), 0, "mini");
       s.done.forEach((run, i) => run.forEach((c) => {
-        if (c.rank === 13) table.place(c, colX(i), 0, 10, true); else table.hide(c);
+        if (c.rank === 13) table.place(c, x0 + i * (mw + 8), 0, 10, true, null, M); else table.hide(c);
       }));
       const fl = table.label("found");
       fl.textContent = `${s.done.length} of 4 suits complete`;
-      Object.assign(fl.style, { left: x0 + "px", top: ch + 5 + "px" });
+      Object.assign(fl.style, { left: x0 + "px", top: mh + 5 + "px" });
       // stock, top right
-      const stockX = x0 + totalW - cw;
-      table.placeSlot("stock", stockX, 0);
-      s.stock.forEach((c, i) => table.place(c, stockX - i * cw * 0.08, 0, 10 + i, false, "stock-pile"));
+      const stockX = x0 + totalW - mw;
+      table.placeSlot("stock", stockX, 0, "mini");
+      s.stock.forEach((c, i) => table.place(c, stockX - (s.stock.length - 1 - i) * mw * 0.12, 0, 10 + i, false, "stock-pile", M));
       const sl = table.label("stock");
       sl.textContent = s.stock.length ? "3 cards to deal" : "Stock dealt";
-      Object.assign(sl.style, { left: "auto", right: table.el.clientWidth - (stockX + cw) + "px", top: ch + 5 + "px" });
+      Object.assign(sl.style, { left: "auto", right: table.el.clientWidth - (stockX + mw) + "px", top: mh + 5 + "px" });
       // tableau
       let maxBottom = 0;
       s.tableau.forEach((col, c) => {
         table.placeSlot("col" + c, colX(c), topH);
         const firstUp = col.findIndex((x) => x.up);
         maxBottom = Math.max(maxBottom,
-          table.layColumn(col, colX(c), topH, 10, sh.won || firstUp < 0 ? Infinity : firstUp, 0.8));
+          table.layColumn(col, colX(c), topH, 10, sh.won || firstUp < 0 ? Infinity : firstUp));
       });
       table.el.style.height = Math.max(maxBottom, topH + ch) + ch * 0.6 + 40 + "px";
     },

@@ -153,29 +153,34 @@
     extraStat: (s) => ({ label: "Score", value: s.score }),
 
     render(s, sh) {
-      const { cw, ch, x0, totalW, topH, colX } = table.computeLayout(10);
+      const L = table.computeLayout(10);
+      const { cw, ch, x0, totalW, colX } = L;
+      // The top row uses smaller cards so the columns get more room.
+      const M = 0.62, mw = cw * M, mh = ch * M;
+      const topH = L.topH = mh + 30;
+      L.availH += ch - mh;  // the smaller top row leaves more room for the columns
       // completed runs, top left
-      const fStep = Math.min(cw * 0.35, (totalW / 2 - cw) / 7);
-      table.placeSlot("found", x0, 0);
+      const fStep = Math.min(mw * 0.45, (totalW / 2 - mw) / 7);
+      table.placeSlot("found", x0, 0, "mini");
       s.done.forEach((run, i) => run.forEach((card) => {
-        if (card.rank === 13) table.place(card, x0 + i * fStep, 0, 10 + i, true);
+        if (card.rank === 13) table.place(card, x0 + i * fStep, 0, 10 + i, true, null, M);
         else table.hide(card);
       }));
       const fl = table.label("found");
       fl.textContent = `${s.done.length} of 8 runs complete`;
-      Object.assign(fl.style, { left: x0 + "px", top: ch + 5 + "px" });
+      Object.assign(fl.style, { left: x0 + "px", top: mh + 5 + "px" });
 
       // stock, top right
-      const stockX = x0 + totalW - cw;
+      const stockX = x0 + totalW - mw;
       const deals = Math.ceil(s.stock.length / 10);
-      table.placeSlot("stock", stockX, 0);
+      table.placeSlot("stock", stockX, 0, "mini");
       s.stock.forEach((card, i) => {
         const group = Math.floor(i / 10);
-        table.place(card, stockX - (deals - 1 - group) * cw * 0.16, 0, 10 + i, false, "stock-pile");
+        table.place(card, stockX - (deals - 1 - group) * mw * 0.2, 0, 10 + i, false, "stock-pile", M);
       });
       const sl = table.label("stock");
       sl.textContent = deals ? `${deals} deal${deals > 1 ? "s" : ""} left` : "No deals left";
-      Object.assign(sl.style, { left: "auto", right: table.el.clientWidth - (stockX + cw) + "px", top: ch + 5 + "px" });
+      Object.assign(sl.style, { left: "auto", right: table.el.clientWidth - (stockX + mw) + "px", top: mh + 5 + "px" });
 
       // tableau
       let maxBottom = 0;
@@ -185,7 +190,7 @@
         while (runStart > 0 && isRun(col, runStart - 1)) runStart--;
         maxBottom = Math.max(maxBottom, table.layColumn(col, colX(c), topH, 10, sh.won ? Infinity : runStart));
       });
-      table.el.style.height = Math.max(maxBottom, topH + ch) + 24 + "px";
+      table.el.style.height = Math.max(maxBottom, topH + ch) + ch * 0.5 + 24 + "px";
     },
 
     hint(s, sh) {
