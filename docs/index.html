@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daily Puzzles</title>
+  <link rel="stylesheet" href="css/common.css">
+  <style>
+    body { background: var(--paper); }
+    .wrap { max-width: 760px; margin: 0 auto; padding: 2.5rem 1.2rem 3rem; }
+    header { text-align: center; margin-bottom: 2rem; }
+    h1 { font-size: 2.6rem; margin: 0; letter-spacing: 0.01em; }
+    .greeting { font-size: 1.25rem; color: #555; margin-top: 0.4rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1rem; }
+    .tile {
+      display: block; text-decoration: none; color: var(--ink);
+      background: #fff; border-radius: 16px; padding: 1.2rem 1.3rem;
+      border: 1px solid #e4ddcc; box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      transition: transform 0.12s, box-shadow 0.12s; position: relative;
+    }
+    a.tile:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(0,0,0,0.1); }
+    .tile .icon { font-size: 2.2rem; line-height: 1; }
+    .tile h2 { margin: 0.6rem 0 0.2rem; font-size: 1.35rem; }
+    .tile p { margin: 0; color: #666; font-size: 0.98rem; }
+    .tile .status { margin-top: 0.8rem; font-size: 0.95rem; font-weight: bold; color: var(--felt); }
+    .tile.soon { opacity: 0.55; }
+    .tile.soon .status { color: #888; font-weight: normal; }
+    .tile.done { border-color: #9fd0b4; background: #f4fbf6; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Daily Puzzles</h1>
+      <div class="greeting" id="greeting"></div>
+    </header>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <script src="js/common.js"></script>
+  <script>
+    const games = [
+      { id: "spider", name: "Spider", desc: "Two-suit solitaire", icon: "🕷️", href: "spider.html" },
+      { id: "fortythieves", name: "Forty Thieves", desc: "Two-deck solitaire", icon: "🃏", href: null },
+      { id: "scorpion", name: "Scorpion", desc: "Solitaire", icon: "🦂", href: null },
+      { id: "kenken", name: "KenKen", desc: "Math grid puzzle", icon: "➗", href: null },
+      { id: "sudoku", name: "Sudoku", desc: "Number grid puzzle", icon: "🔢", href: null },
+    ];
+    const today = Daily.todayKey();
+    const hour = new Date().getHours();
+    const hello = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+    document.getElementById("greeting").textContent = `${hello}! Here are the puzzles for ${Daily.prettyDate(today)}.`;
+
+    const grid = document.getElementById("grid");
+    games.forEach((g) => {
+      const solved = Daily.isSolved(g.id, today);
+      const streak = Daily.currentStreak(g.id);
+      const tile = document.createElement(g.href ? "a" : "div");
+      tile.className = "tile" + (g.href ? "" : " soon") + (solved ? " done" : "");
+      if (g.href) tile.href = g.href;
+      let status = "Coming soon";
+      if (g.href) {
+        status = solved ? "✓ Solved today" : "Play today's puzzle →";
+        if (streak > 1) status += ` · ${streak}-day streak`;
+      }
+      tile.innerHTML = `<div class="icon">${g.icon}</div><h2>${g.name}</h2><p>${g.desc}</p><div class="status">${status}</div>`;
+      grid.appendChild(tile);
+    });
+  </script>
+</body>
+</html>
