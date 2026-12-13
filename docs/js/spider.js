@@ -139,6 +139,17 @@
       done: p.d.map((r) => r.map(dec)), score: p.sc,
     }),
     isWon: (s) => s.done.length === 8,
+    // Position in the form the winnability checker expects.
+    solverInput(s) {
+      const v = (c) => SUITS.indexOf(c.suit) * 13 + c.rank - 1;
+      const st = s.stock.map(v), stock = [];
+      while (st.length) { const row = []; for (let i = 0; i < 10 && st.length; i++) row.push(st.pop()); stock.push(row); }
+      return {
+        cols: s.tableau.map((c) => c.map(v)),
+        down: s.tableau.map((c) => c.filter((x) => !x.up).length),
+        stock, done: s.done.length,
+      };
+    },
     extraStat: (s) => ({ label: "Score", value: s.score }),
 
     render(s, sh) {

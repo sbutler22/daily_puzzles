@@ -162,11 +162,23 @@ const Cards = (() => {
       tableEl.appendChild(el);
       els.set(c.id, el);
     });
+    // Cards glide to their new spot. While a card is moving it is lifted above
+    // everything else, so it never slides underneath other cards.
+    const MOVE_MS = 340;
     t.place = (card, x, y, z, up, extraClass) => {
       const el = els.get(card.id);
+      const moving = el._x !== undefined && el.style.display !== "none" &&
+        (Math.abs(el._x - x) > 0.5 || Math.abs(el._y - y) > 0.5);
+      el._x = x; el._y = y;
       el.style.left = x + "px";
       el.style.top = y + "px";
-      el.style.zIndex = z;
+      clearTimeout(el._zTimer);
+      if (moving) {
+        el.style.zIndex = 1000 + z;
+        el._zTimer = setTimeout(() => { el.style.zIndex = z; }, MOVE_MS + 40);
+      } else {
+        el.style.zIndex = z;
+      }
       el.style.display = "";
       el.classList.toggle("down", !up);
       el.classList.remove("movable", "stock-pile");
@@ -196,14 +208,14 @@ const Cards = (() => {
 
     // Lay out a fanned column; squeezes the spacing when it would run off the screen.
     // Returns the y position of the bottom edge.
-    t.layColumn = (col, x, y0, zBase, movableFrom = Infinity) => {
+    t.layColumn = (col, x, y0, zBase, movableFrom = Infinity, minSqueeze = 0.55) => {
       const { ch, availH } = t.layout;
       let down = ch * 0.11, up = ch * 0.3;
       const nDown = col.filter((k) => !k.up).length;
       const nUp = col.length - nDown;
       const needed = nDown * down + Math.max(0, nUp - 1) * up + ch;
       if (needed > availH && col.length > 1) {
-        const f = Math.max((availH - ch) / (needed - ch), 0.55);
+        const f = Math.max((availH - ch) / (needed - ch), minSqueeze);
         down *= f; up *= f;
       }
       let y = y0;

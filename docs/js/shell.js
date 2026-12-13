@@ -230,6 +230,66 @@ const Shell = (() => {
       );
     }
 
+    // ---- "Was this winnable?" ----
+    let worker = null;
+    const solved = new Map();
+    function runCheck(fromStart) {
+      const state = fromStart ? game.newState(shell.seed) : shell.state;
+      const input = game.solverInput(state);
+      const cacheKey = fromStart ? "start:" + shell.seed : null;
+      const show = (r) => {
+        const where = fromStart ? "this deal" : "where you are now";
+        let html;
+        if (r.result === "win") {
+          html = fromStart
+            ? `<h2>Yes, it's winnable ✓</h2><p>There is a way to win this deal.</p>`
+            : `<h2>Still winnable ✓</h2><p>You can still win from where you are now.</p>`;
+        } else if (r.result === "lose") {
+          html = fromStart
+            ? `<h2>Not winnable</h2><p>No sequence of moves wins this deal — it was impossible from the start.</p>`
+            : `<h2>No way to win from here</h2><p>Every possible line of play from this position gets stuck.
+               Try <strong>Undo</strong> a few moves, or check whether the deal was winnable from the start.</p>`;
+        } else {
+          html = `<h2>Couldn't tell</h2><p>There were too many possibilities to try them all in time, so I can't say
+            for sure whether ${where} can be won.${game.id === "fortythieves" ? " That happens often with Forty Thieves." : ""}</p>`;
+        }
+        html += `<p class="fine">The checker plays with every card known, including face-down cards and the stock.</p>`;
+        Cards.showModal(html, [{ label: "OK", primary: true }]);
+      };
+      if (cacheKey && solved.has(cacheKey)) { show(solved.get(cacheKey)); return; }
+      if (worker) worker.terminate();
+      try { worker = new Worker("js/solver-worker.js"); }
+      catch (err) { Cards.showModal("<h2>Sorry</h2><p>The checker couldn't start in this browser.</p>", [{ label: "OK" }]); return; }
+      const w = worker;
+      Cards.showModal(`<h2>Checking…</h2><p>Trying every line of play. This can take up to half a minute.</p>
+        <div class="spinner" aria-hidden="true"></div>`,
+        [{ label: "Cancel", action: () => { w.terminate(); if (worker === w) worker = null; } }]);
+      w.onmessage = (e) => {
+        if (worker !== w) return;
+        worker = null;
+        w.terminate();
+        if (cacheKey && e.data.result !== "unknown") solved.set(cacheKey, e.data);
+        show(e.data);
+      };
+      w.onerror = () => {
+        if (worker !== w) return;
+        worker = null;
+        Cards.showModal("<h2>Sorry</h2><p>Something went wrong while checking.</p>", [{ label: "OK" }]);
+      };
+      w.postMessage({ game: game.id, deal: input, timeLimitMs: 28000 });
+    }
+
+    shell.checkWinnable = function () {
+      if (shell.started && !shell.won) {
+        Cards.showModal(`<h2>Is it winnable?</h2><p>Check the whole deal from the start, or from where you are now?</p>`, [
+          { label: "From where I am now", action: () => runCheck(false) },
+          { label: "From the start", primary: true, action: () => runCheck(true) },
+        ]);
+      } else {
+        runCheck(true);
+      }
+    };
+
     shell.showHelp = function () {
       Cards.showModal(`<div class="help">${game.helpHTML}</div>`, [{ label: "Let's play", primary: true }]);
     };
@@ -240,6 +300,15 @@ const Shell = (() => {
     bind("hintBtn", () => { if (!shell.won && game.hint) game.hint(shell.state, shell); });
     bind("restartBtn", () => shell.restart());
     bind("helpBtn", () => shell.showHelp());
+    if (game.solverInput) {
+      const btn = document.createElement("button");
+      btn.id = "winnableBtn";
+      btn.title = "Was this deal winnable?";
+      btn.textContent = "Winnable?";
+      btn.onclick = () => shell.checkWinnable();
+      const before = $("restartBtn");
+      before.parentNode.insertBefore(btn, before);
+    }
     bind("modeBtn", () => (shell.mode === "daily" ? shell.startPractice(false) : shell.startDaily()));
 
     document.addEventListener("keydown", (e) => {

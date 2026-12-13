@@ -126,6 +126,14 @@
     snapshot: (s) => ({ t: s.tableau.map((c) => c.map(enc)), s: s.stock.map(enc), d: s.done.map((r) => r.map(enc)) }),
     restore: (p) => ({ tableau: p.t.map((c) => c.map(dec)), stock: p.s.map(dec), done: p.d.map((r) => r.map(dec)) }),
     isWon: (s) => s.done.length === 4,
+    solverInput(s) {
+      const v = (c) => SUITS.indexOf(c.suit) * 13 + c.rank - 1;
+      return {
+        cols: s.tableau.map((c) => c.map(v)),
+        down: s.tableau.map((c) => c.filter((x) => !x.up).length),
+        stock: s.stock.map(v), done: s.done.length,
+      };
+    },
     extraStat: (s) => ({ label: "Suits", value: `${s.done.length}/4` }),
 
     render(s, sh) {
@@ -151,9 +159,9 @@
         table.placeSlot("col" + c, colX(c), topH);
         const firstUp = col.findIndex((x) => x.up);
         maxBottom = Math.max(maxBottom,
-          table.layColumn(col, colX(c), topH, 10, sh.won || firstUp < 0 ? Infinity : firstUp));
+          table.layColumn(col, colX(c), topH, 10, sh.won || firstUp < 0 ? Infinity : firstUp, 0.8));
       });
-      table.el.style.height = Math.max(maxBottom, topH + ch) + 24 + "px";
+      table.el.style.height = Math.max(maxBottom, topH + ch) + ch * 0.6 + 40 + "px";
     },
 
     hint(s, sh) {

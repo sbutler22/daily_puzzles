@@ -9,6 +9,9 @@ Each game has a new puzzle every day, and it's the same for anyone who opens it 
 - Sudoku is easy on Mon–Tue (solvable with simple logic), medium on Wed–Thu, and hard on Fri–Sun.
 - Progress, streaks and best times are saved in her browser, so each device keeps its own.
 
+## "Winnable?" button
+The solitaire games can check whether a deal could be won, either from the start or from the current position. `js/solver-worker.js` searches the possible lines of play in the background (up to about 30 seconds), with every card known. It answers yes, no, or "couldn't tell" when there are too many possibilities. "Couldn't tell" is common in Forty Thieves.
+
 ## Files
 - `index.html`: home page
 - `spider.html`, `fortythieves.html`, `scorpion.html`, `kenken.html`, `sudoku.html`: one page per game
@@ -26,4 +29,5 @@ From this folder: `python3 -m http.server`, then open http://localhost:8000.
 GitHub Pages, deployed from the `main` branch's `/docs` folder.
 
 ## Credits
-Card faces come from SVG-cards by David Bellot and Huub de Beer (LGPL-2.1). The license is in `img/cards/`.
+Card faces come from SVG-cards. The court cards were re-laid out so the corner index matches the number cards. Credit: SVG-cards by David Bellot and Huub de Beer (LGPL-2.1). The license is in `img/cards/`.
+The card back (bell tower) is an original illustration.

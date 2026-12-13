@@ -184,6 +184,18 @@
       tableau: p.t.map((c) => c.map(dec)), stock: p.s.map(dec), waste: p.w.map(dec), found: p.f.map((x) => x.map(dec)),
     }),
     isWon: (s) => s.found.every((p) => p.length === 13),
+    solverInput(s) {
+      const v = (c) => SUITS.indexOf(c.suit) * 13 + c.rank - 1;
+      const found = SUITS.map((su) => {
+        const counts = s.found.filter((_, f) => FOUNDATION_SUITS[f] === su).map((p) => p.length);
+        return counts.sort((a, b) => b - a);
+      });
+      return {
+        cols: s.tableau.map((c) => c.map(v)),
+        stock: s.stock.map(v).reverse(), // next card to turn over first
+        waste: s.waste.map(v), found,
+      };
+    },
     extraStat: (s) => ({ label: "Home", value: `${s.found.reduce((n, p) => n + p.length, 0)}/104` }),
 
     render(s, sh) {

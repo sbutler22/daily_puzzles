@@ -78,7 +78,7 @@ body.card-game {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
   border: 1px solid #9c968a;
   overflow: hidden;
-  transition: left 0.18s ease, top 0.18s ease;
+  transition: left 0.34s ease-in-out, top 0.34s ease-in-out;
   cursor: default;
   touch-action: none;
 }
@@ -151,3 +151,17 @@ body.card-game {
   pointer-events: none;
 }
 .slot .slot-suit.red { color: rgba(255, 170, 170, 0.5); }
+
+/* Spider: Undo gets its own spot, centered above the cards */
+.undo-row { display: flex; justify-content: center; padding: 0 0 10px; }
+.undo-row button {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.3);
+  font-size: 1.05rem;
+  padding: 0.5em 1.6em;
+}
+.undo-row button:hover { background: rgba(255, 255, 255, 0.25); }
+
+/* keep the felt color all the way down when the page scrolls for long stacks */
+html:has(body.card-game) { background: var(--felt-dark); }
